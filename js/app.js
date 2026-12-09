@@ -1,5 +1,4 @@
 
-
 let products = [];
 let cart = {};
 
@@ -372,4 +371,3 @@ function showProfile() {
 
 // Запуск
 loadProducts();
-
