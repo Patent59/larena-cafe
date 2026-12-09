@@ -1,0 +1,110 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#244C38">
+    <title>Larena Café — Turkish Street Food</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="app">
+
+    <header class="header">
+        <div class="brand">
+            <div class="brand-logo">L</div>
+            <div>
+                <div class="brand-name">LARENA</div>
+                <div class="brand-subtitle">TURKISH STREET FOOD</div>
+            </div>
+        </div>
+        <button class="location-button">
+            <span>📍</span>
+            <span>Наше кафе</span>
+            <span>⌄</span>
+        </button>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="hero-content">
+                <span class="hero-tag">TASTE OF TURKEY</span>
+                <h1>Вкус Турции<br>рядом с тобой</h1>
+                <p>Настоящий street food.<br>Свежие продукты. Яркий вкус.</p>
+                <button class="hero-button" onclick="scrollToMenu()">
+                    Смотреть меню <span>→</span>
+                </button>
+            </div>
+            <div class="hero-decoration">L</div>
+        </section>
+
+        <section class="categories-section" id="menu">
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">НАШЕ МЕНЮ</span>
+                    <h2>Что будем есть?</h2>
+                </div>
+                <span class="menu-icon">☰</span>
+            </div>
+
+            <div class="categories" id="categories">
+                <button class="category active" data-category="all">Все</button>
+                <button class="category" data-category="doner">Донеры</button>
+                <button class="category" data-category="kebab">Кебабы</button>
+                <button class="category" data-category="snacks">Закуски</button>
+                <button class="category" data-category="drinks">Напитки</button>
+            </div>
+        </section>
+
+        <section class="products-section">
+            <div class="products-heading">
+                <h2>Популярное</h2>
+                <span>Выбирай любимое ❤️</span>
+            </div>
+            <div class="products-grid" id="products"></div>
+        </section>
+
+        <section class="promo">
+            <div>
+                <span>ОТКРОЙ ДЛЯ СЕБЯ</span>
+                <h3>Турецкий вкус<br>в каждом кусочке</h3>
+            </div>
+            <div class="promo-symbol">✦</div>
+        </section>
+    </main>
+
+    <nav class="bottom-nav">
+        <button class="nav-item active" onclick="showHome()">
+            <span>⌂</span>
+            <small>Главная</small>
+        </button>
+        <button class="nav-item" onclick="scrollToMenu()">
+            <span>☷</span>
+            <small>Меню</small>
+        </button>
+        <button class="nav-item cart-nav" onclick="showCart()">
+            <span>🛍</span>
+            <small>Корзина</small>
+            <i id="cart-count">0</i>
+        </button>
+        <button class="nav-item" onclick="showProfile()">
+            <span>♙</span>
+            <small>Профиль</small>
+        </button>
+    </nav>
+
+    <div class="cart-bar" id="cart-bar">
+        <div>
+            <span id="cart-items-text">0 товаров</span>
+            <strong id="cart-total">0 ₽</strong>
+        </div>
+        <button onclick="showCart()">Перейти в корзину →</button>
+    </div>
+
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
