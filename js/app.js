@@ -1,11 +1,14 @@
 
+
 let products = [];
 let cart = {};
 
 const productsContainer = document.getElementById("products");
 const categoriesContainer = document.getElementById("categories");
+const cartOverlay = document.getElementById("cart-overlay");
+const cartProductsContainer = document.getElementById("cart-products");
 
-// Загружаем настоящий каталог Larena Café
+// Загружаем каталог Larena Café
 async function loadProducts() {
     try {
         const response = await fetch("./data/menu.json");
@@ -35,16 +38,20 @@ async function loadProducts() {
     } catch (error) {
         console.error("Ошибка загрузки каталога:", error);
 
-        productsContainer.innerHTML = `
-            <p class="product-description">
-                Не удалось загрузить меню. Обновите страницу.
-            </p>
-        `;
+        if (productsContainer) {
+            productsContainer.innerHTML = `
+                <p class="product-description">
+                    Не удалось загрузить меню. Обновите страницу.
+                </p>
+            `;
+        }
     }
 }
 
-// Создаём категории автоматически
+// Создаём категории
 function renderCategories() {
+    if (!categoriesContainer) return;
+
     const categories = [
         "Все",
         ...new Set(products.map(product => product.category))
@@ -72,13 +79,17 @@ function escapeHTML(value) {
 
 // Показываем товары
 function renderProducts(category = "all") {
+    if (!productsContainer) return;
+
     const filtered = category === "all"
         ? products
         : products.filter(product => product.category === category);
 
     if (!filtered.length) {
         productsContainer.innerHTML = `
-            <p class="product-description">В этой категории пока нет товаров.</p>
+            <p class="product-description">
+                В этой категории пока нет товаров.
+            </p>
         `;
         return;
     }
@@ -117,19 +128,21 @@ function renderProducts(category = "all") {
 }
 
 // Переключение категорий
-categoriesContainer.addEventListener("click", event => {
-    const button = event.target.closest(".category");
-    if (!button) return;
+if (categoriesContainer) {
+    categoriesContainer.addEventListener("click", event => {
+        const button = event.target.closest(".category");
+        if (!button) return;
 
-    document.querySelectorAll(".category").forEach(item => {
-        item.classList.remove("active");
+        document.querySelectorAll(".category").forEach(item => {
+            item.classList.remove("active");
+        });
+
+        button.classList.add("active");
+        renderProducts(button.dataset.category);
     });
+}
 
-    button.classList.add("active");
-    renderProducts(button.dataset.category);
-});
-
-// Добавление товара в корзину
+// Добавление товара
 function addToCart(id) {
     cart[id] = (cart[id] || 0) + 1;
     updateCart();
@@ -139,71 +152,216 @@ function addToCart(id) {
     }
 }
 
-// Обновление корзины
-function updateCart() {
-    const count = Object.values(cart).reduce((a, b) => a + b, 0);
+// Изменение количества
+function changeQuantity(id, change) {
+    if (!cart[id]) return;
 
-    const total = Object.entries(cart).reduce((sum, [id, quantity]) => {
+    cart[id] += change;
+
+    if (cart[id] <= 0) {
+        delete cart[id];
+    }
+
+    updateCart();
+}
+
+// Удаление товара
+function removeFromCart(id) {
+    delete cart[id];
+    updateCart();
+}
+
+// Очистка корзины
+function clearCart() {
+    cart = {};
+    updateCart();
+}
+
+// Общая сумма
+function getCartTotal() {
+    return Object.entries(cart).reduce((sum, [id, quantity]) => {
         const product = products.find(p => p.id === id);
         return sum + (product ? product.price * quantity : 0);
     }, 0);
+}
 
-    document.getElementById("cart-count").textContent = count;
-    document.getElementById("cart-total").textContent =
-        total.toLocaleString("ru-RU") + " ₽";
+// Количество товаров
+function getCartCount() {
+    return Object.values(cart).reduce((sum, quantity) => sum + quantity, 0);
+}
 
-    document.getElementById("cart-items-text").textContent =
-        count + " товаров";
+// Обновление корзины
+function updateCart() {
+    const count = getCartCount();
+    const total = getCartTotal();
 
-    document.getElementById("cart-bar").classList.toggle(
-        "visible",
-        count > 0
-    );
+    const cartCount = document.getElementById("cart-count");
+    const cartTotal = document.getElementById("cart-total");
+    const cartItemsText = document.getElementById("cart-items-text");
+    const cartBar = document.getElementById("cart-bar");
+
+    if (cartCount) cartCount.textContent = count;
+
+    if (cartTotal) {
+        cartTotal.textContent = total.toLocaleString("ru-RU") + " ₽";
+    }
+
+    if (cartItemsText) {
+        cartItemsText.textContent = count + " товаров";
+    }
+
+    if (cartBar) {
+        cartBar.classList.toggle("visible", count > 0);
+    }
+
+    renderCart();
+}
+
+// Отрисовка корзины
+function renderCart() {
+    if (!cartProductsContainer) return;
+
+    const entries = Object.entries(cart);
+
+    if (entries.length === 0) {
+        cartProductsContainer.innerHTML = `
+            <div class="cart-empty">
+                <div class="cart-empty-icon">🛍️</div>
+                <h3>Корзина пока пуста</h3>
+                <p>Добавьте что-нибудь вкусное из нашего меню</p>
+            </div>
+        `;
+    } else {
+        cartProductsContainer.innerHTML = entries.map(([id, quantity]) => {
+            const product = products.find(p => p.id === id);
+
+            if (!product) return "";
+
+            return `
+                <article class="cart-item">
+                    <img
+                        class="cart-item-image"
+                        src="${escapeHTML(product.image)}"
+                        alt="${escapeHTML(product.name)}"
+                        onerror="this.style.background='#E8E0D0'; this.removeAttribute('src')">
+
+                    <div class="cart-item-info">
+                        <h3>${escapeHTML(product.name)}</h3>
+
+                        <div class="cart-item-price">
+                            ${(product.price * quantity).toLocaleString("ru-RU")} ₽
+                        </div>
+
+                        <div class="cart-item-controls">
+                            <button
+                                class="quantity-button"
+                                onclick="changeQuantity('${id}', -1)">
+                                −
+                            </button>
+
+                            <span>${quantity}</span>
+
+                            <button
+                                class="quantity-button"
+                                onclick="changeQuantity('${id}', 1)">
+                                +
+                            </button>
+                        </div>
+                    </div>
+
+                    <button
+                        class="remove-cart-item"
+                        onclick="removeFromCart('${id}')"
+                        aria-label="Удалить товар">
+                        ×
+                    </button>
+                </article>
+            `;
+        }).join("");
+    }
+
+    const pageTotal = document.getElementById("cart-page-total");
+
+    if (pageTotal) {
+        pageTotal.textContent =
+            getCartTotal().toLocaleString("ru-RU") + " ₽";
+    }
+}
+
+// Открытие корзины
+function showCart() {
+    if (getCartCount() === 0) {
+        alert("Корзина пока пуста");
+        return;
+    }
+
+    if (!cartOverlay) {
+        console.error("Не найден элемент cart-overlay");
+        return;
+    }
+
+    renderCart();
+    cartOverlay.classList.add("active");
+
+    // Блокируем прокрутку фоновой страницы
+    document.body.classList.add("cart-open");
+
+    if (window.Telegram?.WebApp?.HapticFeedback) {
+        window.Telegram.WebApp.HapticFeedback.impactOccurred("light");
+    }
+}
+
+// Закрытие корзины
+function closeCart() {
+    if (cartOverlay) {
+        cartOverlay.classList.remove("active");
+    }
+
+    // Возвращаем прокрутку страницы
+    document.body.classList.remove("cart-open");
+}
+
+// Закрытие по нажатию на затемнённый фон
+if (cartOverlay) {
+    cartOverlay.addEventListener("click", event => {
+        if (event.target === cartOverlay) {
+            closeCart();
+        }
+    });
 }
 
 // Прокрутка к меню
 function scrollToMenu() {
-    document.getElementById("menu").scrollIntoView({
-        behavior: "smooth"
-    });
+    closeCart();
+
+    const menu = document.getElementById("menu");
+
+    if (menu) {
+        menu.scrollIntoView({
+            behavior: "smooth"
+        });
+    }
 }
 
 // Главная
 function showHome() {
+    closeCart();
+
     window.scrollTo({
         top: 0,
         behavior: "smooth"
     });
 }
 
-// Открытие корзины
-function showCart() {
-    const count = Object.values(cart).reduce((a, b) => a + b, 0);
-
-    if (count === 0) {
-        alert("Корзина пока пустая");
+// Оформление заказа
+function checkout() {
+    if (getCartCount() === 0) {
+        alert("Добавьте товары в корзину");
         return;
     }
 
-    const order = Object.entries(cart).map(([id, quantity]) => {
-        const product = products.find(p => p.id === id);
-
-        if (!product) return "";
-
-        return `${product.name} × ${quantity} — ${
-            (product.price * quantity).toLocaleString("ru-RU")
-        } ₽`;
-    }).filter(Boolean);
-
-    const total = Object.entries(cart).reduce((sum, [id, quantity]) => {
-        const product = products.find(p => p.id === id);
-        return sum + (product ? product.price * quantity : 0);
-    }, 0);
-
     alert(
-        "ВАШ ЗАКАЗ\n\n" +
-        order.join("\n") +
-        "\n\nИтого: " + total.toLocaleString("ru-RU") + " ₽"
+        "Корзина готова! Следующим этапом подключим оформление и отправку заказа в кафе."
     );
 }
 
@@ -214,3 +372,4 @@ function showProfile() {
 
 // Запуск
 loadProducts();
+
