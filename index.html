@@ -80,15 +80,18 @@
             <span>⌂</span>
             <small>Главная</small>
         </button>
+
         <button class="nav-item" onclick="scrollToMenu()">
             <span>☷</span>
             <small>Меню</small>
         </button>
+
         <button class="nav-item cart-nav" onclick="showCart()">
             <span>🛍</span>
             <small>Корзина</small>
             <i id="cart-count">0</i>
         </button>
+
         <button class="nav-item" onclick="showProfile()">
             <span>♙</span>
             <small>Профиль</small>
@@ -103,8 +106,43 @@
         <button onclick="showCart()">Перейти в корзину →</button>
     </div>
 
+    <!-- ПОЛНОЭКРАННАЯ КОРЗИНА -->
+    <div class="cart-overlay" id="cart-overlay">
+        <div class="cart-panel">
+
+            <div class="cart-handle"></div>
+
+            <div class="cart-header">
+                <h2>🛒 Ваша корзина</h2>
+                <button onclick="clearCart()" class="clear-cart">
+                    Очистить
+                </button>
+            </div>
+
+            <div id="cart-products"></div>
+
+            <div class="cart-footer">
+                <div class="cart-total-row">
+                    <span>Итого:</span>
+                    <strong id="cart-page-total">0 ₽</strong>
+                </div>
+
+                <button class="checkout-button" onclick="checkout()">
+                    Оформить заказ →
+                </button>
+
+                <button class="continue-shopping" onclick="closeCart()">
+                    Продолжить покупки
+                </button>
+            </div>
+
+        </div>
+    </div>
+
 </div>
 
 <script src="js/app.js"></script>
+
 </body>
 </html>
+
